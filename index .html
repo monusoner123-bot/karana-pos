@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1b5e20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Apna Kirana Store POS</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: #f3f4f6; color: #1f2937; padding-bottom: 70px; }
+  
+  header {
+    background: #1b5e20;
+    color: white;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { font-size: 18px; }
+  header p { font-size: 12px; opacity: 0.9; }
+
+  .tabs {
+    display: flex;
+    background: #ffffff;
+    border-bottom: 2px solid #e5e7eb;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .tab {
+    flex: 1;
+    padding: 12px 2px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: #4b5563;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+  }
+  .tab.active {
+    color: #1b5e20;
+    border-bottom: 3px solid #1b5e20;
+    background: #e8f5e9;
+  }
+
+  .section { display: none; padding: 12px; max-width: 800px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  .card {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .card h3 { font-size: 15px; color: #1b5e20; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+
+  input, select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+  }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+
+  .btn {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+    display: inline-block;
+  }
+  .btn-primary { background: #1b5e20; color: white; width: 100%; }
+  .btn-accent { background: #ef6c00; color: white; }
+  .btn-wa { background: #25D366; color: white; width: 100%; font-size: 15px; }
+  .btn-danger { background: #dc2626; color: white; }
+  .btn-light { background: #e5e7eb; color: #1f2937; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  .prod-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .prod-card {
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 8px;
+    background: #f9fafb;
+    cursor: pointer;
+  }
+  .prod-card:active { background: #dcfce7; }
+
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  .summary-box {
+    background: #f9fafb;
+    padding: 10px;
+    border-radius: 6px;
+    margin: 8px 0;
+    font-size: 13px;
+  }
+  .summary-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .summary-total { font-size: 17px; font-weight: bold; color: #1b5e20; border-top: 1px solid #d1d5db; padding-top: 6px; margin-top: 6px; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .stat-box { background: #e8f5e9; padding: 12px; border-radius: 8px; text-align: center; }
+  .stat-box h2 { color: #1b5e20; font-size: 18px; }
+  .stat-box p { font-size: 12px; color: #4b5563; }
+
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .modal-box {
+    background: white;
+    max-width: 420px;
+    margin: 20px auto;
+    padding: 16px;
+    border-radius: 8px;
+  }
+  pre {
+    background: #fffbeb;
+    border: 1px dashed #9ca3af;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    margin: 10px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="hdrName">Apna Kirana Store</h1>
+    <p id="hdrAddr">Main Market, Indore</p>
+  </div>
+  <span style="font-size:11px;background:rgba(255,255,255,0.2);padding:4px 8px;border-radius:10px;">POS App</span>
+</header>
+
+<div class="tabs">
+  <button type="button" class="tab active" id="tab-billing">🧾 Billing</button>
+  <button type="button" class="tab" id="tab-stock">📦 Item List</button>
+  <button type="button" class="tab" id="tab-add">➕ Add Item</button>
+  <button type="button" class="tab" id="tab-udhar">📒 Udhar</button>
+  <button type="button" class="tab" id="tab-reports">📊 Reports</button>
+</div>
+
+<!-- 1. BILLING -->
+<div id="sec-billing" class="section active">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="color:#1b5e20;">Saman Chunein / Scan</strong>
+      <button type="button" class="btn btn-accent btn-sm" id="btnScanBill">📷 Scan Barcode</button>
+    </div>
+    <input type="text" id="billSearch" placeholder="Naam ya barcode likhein...">
+    <div id="billingGrid" class="prod-grid"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="color:#1b5e20;">🛒 Bill Cart (<span id="cartCount">0</span>)</strong>
+      <button type="button" class="btn btn-light btn-sm" id="btnClearCart">Clear</button>
+    </div>
+    <div id="cartList">Cart khali hai. Upar se item par tap karein.</div>
+
+    <div style="margin-top:12px;">
+      <div class="row">
+        <div>
+          <label style="font-size:11px;color:#555;">GST Rate (%)</label>
+          <select id="gstSelect">
+            <option value="0">0% (No GST)</option>
+            <option value="5">5% GST (2.5% + 2.5%)</option>
+            <option value="12">12% GST (6% + 6%)</option>
+            <option value="18">18% GST (9% + 9%)</option>
+            <option value="28">28% GST (14% + 14%)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:#555;">Discount (₹)</label>
+          <input type="number" id="discountInput" value="0" min="0">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label style="font-size:11px;color:#555;">Grahak ka Naam</label>
+          <input type="text" id="custName" placeholder="Walk-in Customer">
+        </div>
+        <div>
+          <label style="font-size:11px;color:#555;">WhatsApp Number</label>
+          <input type="tel" id="custPhone" placeholder="9876543210">
+        </div>
+      </div>
+
+      <label style="font-size:11px;color:#555;">Payment Mode</label>
+      <select id="payMode">
+        <option value="Cash">💵 Cash</option>
+        <option value="UPI">📱 UPI / Online</option>
+        <option value="Udhar">📒 Udhar (Khata)</option>
+      </select>
+
+      <div class="summary-box">
+        <div class="summary-line"><span>Subtotal:</span><span>₹<span id="subVal">0.00</span></span></div>
+        <div class="summary-line"><span>Discount:</span><span>- ₹<span id="discVal">0.00</span></span></div>
+        <div class="summary-line"><span>CGST (<span id="cgstPct">0</span>%):</span><span>₹<span id="cgstVal">0.00</span></span></div>
+        <div class="summary-line"><span>SGST (<span id="sgstPct">0</span>%):</span><span>₹<span id="sgstVal">0.00</span></span></div>
+        <div class="summary-line summary-total"><span>Grand Total:</span><span>₹<span id="grandVal">0.00</span></span></div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btnGenBill">✅ Bill Banayein & WhatsApp Bhejein</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. ITEM LIST / STOCK -->
+<div id="sec-stock" class="section">
+  <div class="card">
+    <h3>📦 Item List & Stock (<span id="stockCount">0</span> Items)</h3>
+    <input type="text" id="stockSearch" placeholder="Stock mein khojein...">
+    <div id="stockList"></div>
+  </div>
+</div>
+
+<!-- 3. ADD ITEM -->
+<div id="sec-add" class="section">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong id="formHeading" style="color:#1b5e20;font-size:15px;">➕ Naya Saman Jodein</strong>
+      <button type="button" class="btn btn-accent btn-sm" id="btnScanAdd">📷 Scan Barcode</button>
+    </div>
+    <input type="hidden" id="editId">
+    <input type="text" id="itemBarcode" placeholder="Barcode Number (Optional)">
+    <input type="text" id="itemName" placeholder="Saman ka Naam *">
+    <div class="row">
+      <div>
+        <select id="itemCat">
+          <option value="Rashan">Rashan</option>
+          <option value="Tel-Masala">Tel & Masala</option>
+          <option value="Snacks">Snacks</option>
+          <option value="Personal Care">Personal Care</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div>
+        <select id="itemUnit">
+          <option value="pcs">Pcs / Packet</option>
+          <option value="kg">Kg</option>
+          <option value="ltr">Litre</option>
+          <option value="gm">Gram</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div><input type="number" id="itemBuy" placeholder="Kharid Rate (₹)"></div>
+      <div><input type="number" id="itemSell" placeholder="Bikri Rate (₹) *"></div>
+    </div>
+    <div class="row">
+      <div><input type="number" id="itemStock" placeholder="Stock Quantity *"></div>
+      <div>
+        <select id="itemGst">
+          <option value="0">GST 0%</option>
+          <option value="5">GST 5%</option>
+          <option value="12">GST 12%</option>
+          <option value="18">GST 18%</option>
+        </select>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" id="btnSaveProd">💾 Saman Save Karein</button>
+    <button type="button" class="btn btn-light" id="cancelEditBtn" style="width:100%;margin-top:6px;display:none;">Cancel Edit</button>
+  </div>
+</div>
+
+<!-- 4. UDHAR -->
+<div id="sec-udhar" class="section">
+  <div class="card">
+    <h3>📒 Udhar Khata (Total Baki: ₹<span id="udharTotal">0</span>)</h3>
+    <div id="udharList"></div>
+  </div>
+</div>
+
+<!-- 5. REPORTS -->
+<div id="sec-reports" class="section">
+  <div class="stat-grid">
+    <div class="stat-box"><h2 id="repToday">₹0</h2><p>Aaj ki Bikri</p></div>
+    <div class="stat-box"><h2 id="repTotal">₹0</h2><p>Kul Bikri</p></div>
+    <div class="stat-box"><h2 id="repProfit">₹0</h2><p>Kul Munafa</p></div>
+    <div class="stat-box"><h2 id="repBills">0</h2><p>Total Bills</p></div>
+  </div>
+  <div class="card">
+    <h3>📜 Purane Bills</h3>
+    <div id="billHistory"></div>
+  </div>
+  <div class="card">
+    <h3>⚙️ Dukan Settings & GSTIN</h3>
+    <input type="text" id="setStoreName" placeholder="Dukan ka Naam">
+    <input type="text" id="setStoreAddr" placeholder="Pata / Phone">
+    <input type="text" id="setStoreGst" placeholder="GSTIN Number (Optional)">
+    <button type="button" class="btn btn-primary" id="btnSaveSet">Settings Save Karein</button>
+    <div class="row" style="margin-top:8px;">
+      <div><button type="button" class="btn btn-light" style="width:100%;" id="btnBackup">⬇️ Backup</button></div>
+      <div><button type="button" class="btn btn-danger" style="width:100%;" id="btnReset">🗑️ Reset</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCANNER MODAL -->
+<div id="scanModal" class="modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong>📷 Barcode Scanner</strong>
+      <button type="button" class="btn btn-danger btn-sm" id="btnCloseScan">✖ Close</button>
+    </div>
+    <video id="scanVideo" autoplay playsinline style="width:100%;height:190px;background:#000;border-radius:6px;object-fit:cover;"></video>
+    <p id="scanStatus" style="font-size:12px;color:#555;margin:6px 0;text-align:center;">Barcode camera ke samne rakhein ya niche likhein:</p>
+    <div class="row">
+      <div><input type="text" id="manualBarcode" placeholder="Barcode number..."></div>
+      <div style="flex:0 0 70px;"><button type="button" class="btn btn-primary" id="btnApplyScan">OK</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div id="receiptModal" class="modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="color:#1b5e20;">🧾 Digital Bill Receipt</strong>
+      <button type="button" class="btn btn-light btn-sm" id="btnCloseReceipt">✖ Close</button>
+    </div>
+    <pre id="receiptText"></pre>
+    <input type="tel" id="waPhone" placeholder="Grahak WhatsApp Number (10 digit)">
+    <button type="button" class="btn btn-wa" id="btnSendWa">📲 WhatsApp Par Bill Bhejein</button>
+    <div class="row" style="margin-top:8px;">
+      <div><button type="button" class="btn btn-light" style="width:100%;" id="btnCopyBill">📋 Copy</button></div>
+      <div><button type="button" class="btn btn-primary" style="width:100%;" id="btnPrintBill">🖨️ Print</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var defaultStock = [
+    { id: 1, barcode: "890101", name: "Aashirvaad Atta 5kg", cat: "Rashan", unit: "pcs", buy: 210, sell: 245, stock: 25, gst: 5 },
+    { id: 2, barcode: "890102", name: "Fortune Oil 1L", cat: "Tel-Masala", unit: "ltr", buy: 115, sell: 135, stock: 40, gst: 5 },
+    { id: 3, barcode: "890103", name: "Toor Dal 1kg", cat: "Rashan", unit: "kg", buy: 130, sell: 155, stock: 30, gst: 0 },
+    { id: 4, barcode: "890104", name: "Tata Salt 1kg", cat: "Tel-Masala", unit: "pcs", buy: 22, sell: 28, stock: 50, gst: 0 },
+    { id: 5, barcode: "890105", name: "Parle-G Biscuit", cat: "Snacks", unit: "pcs", buy: 8, sell: 10, stock: 80, gst: 12 },
+    { id: 6, barcode: "890106", name: "Surf Excel 1kg", cat: "Personal Care", unit: "pcs", buy: 110, sell: 132, stock: 20, gst: 18 }
+  ];
+
+  var memProducts = defaultStock.slice();
+  var memBills = [];
+  var memSettings = { name: "Apna Kirana Store", addr: "Main Market, Indore", gst: "" };
+
+  function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+
+  try {
+    var p = safeGet("kirana_pos_products");
+    if (p) { var pp = JSON.parse(p); if (pp && pp.length) memProducts = pp; }
+    var b = safeGet("kirana_pos_bills");
+    if (b) memBills = JSON.parse(b) || [];
+    var s = safeGet("kirana_pos_settings");
+    if (s) memSettings = JSON.parse(s) || memSettings;
+  } catch (e) {}
+
+  var cart = [];
+  var activeReceipt = "";
+  var scanTarget = "billing";
+  var videoStream = null;
+  var scanTimer = null;
+
+  function saveAll() {
+    safeSet("kirana_pos_products", JSON.stringify(memProducts));
+    safeSet("kirana_pos_bills", JSON.stringify(memBills));
+    safeSet("kirana_pos_settings", JSON.stringify(memSettings));
+  }
+
+  function loadSettingsUI() {
+    document.getElementById("hdrName").textContent = memSettings.name;
+    document.getElementById("hdrAddr").textContent = memSettings.addr + (memSettings.gst ? " | GST: " + memSettings.gst : "");
+    document.getElementById("setStoreName").value = memSettings.name;
+    document.getElementById("setStoreAddr").value = memSettings.addr;
+    document.getElementById("setStoreGst").value = memSettings.gst || "";
+  }
+
+  function switchTab(name) {
+    var tabs = ["billing", "stock", "add", "udhar", "reports"];
+    for (var i = 0; i < tabs.length; i++) {
+      document.getElementById("tab-" + tabs[i]).className = (tabs[i] === name) ? "tab active" : "tab";
+      document.getElementById("sec-" + tabs[i]).className = (tabs[i] === name) ? "section active" : "section";
+    }
+    if (name === "billing") renderBillingGrid();
+    if (name === "stock") renderStock();
+    if (name === "udhar") renderUdhar();
+    if (name === "reports") renderReports();
+  }
+
+  function renderBillingGrid() {
+    var q = document.getElementById("billSearch").value.toLowerCase();
+    var grid = document.getElementById("billingGrid");
+    grid.innerHTML = "";
+    var count = 0;
+    for (var i = 0; i < memProducts.length; i++) {
+      (function(p) {
+        if (p.name.toLowerCase().indexOf(q) !== -1 || (p.barcode && p.barcode.indexOf(q) !== -1)) {
+          count++;
+          var card = document.createElement("div");
+          card.className = "prod-card";
+          card.innerHTML = '<div style="font-weight:bold;font-size:13px;">' + p.name + '</div>' +
+            '<div style="font-size:11px;color:#666;">Stock: ' + p.stock + ' ' + p.unit + ' | GST ' + (p.gst || 0) + '%</div>' +
+            '<div style="font-weight:bold;color:#1b5e20;margin-top:4px;">₹' + p.sell + '</div>';
+          card.addEventListener("click", function() { addToCart(p.id); });
+          grid.appendChild(card);
+        }
+      })(memProducts[i]);
+    }
+    if (count === 0) grid.innerHTML = "<p style='color:#666;font-size:13px;'>Koi saman nahi mila.</p>";
+  }
+
+  function addToCart(id) {
+    var prod = null;
+    for (var i = 0; i < memProducts.length; i++) {
+      if (memProducts[i].id === id) { prod = memProducts[i]; break; }
+    }
+    if (!prod) return;
+    if (prod.stock <= 0) { alert("Stock khatam hai!"); return; }
+
+    var found = null;
+    for (var j = 0; j < cart.length; j++) {
+      if (cart[j].id === id) { found = cart[j]; break; }
+    }
+    if (found) {
+      if (found.qty >= prod.stock) { alert("Stock se zyada nahi jod sakte!"); return; }
+      found.qty += 1;
+    } else {
+      cart.push({ id: prod.id, name: prod.name, sell: prod.sell, buy: prod.buy || 0, qty: 1, gst: prod.gst || 0 });
+      if (prod.gst > 0 && document.getElementById("gstSelect").value === "0") {
+        document.getElementById("gstSelect").value = String(prod.gst);
+      }
+    }
+    renderCart();
+  }
+
+  function renderCart() {
+    var box = document.getElementById("cartList");
+    box.innerHTML = "";
+    var totalQty = 0;
+    if (cart.length === 0) {
+      box.textContent = "Cart khali hai. Upar se item par tap karein.";
+      document.getElementById("cartCount").textContent = "0";
+      calculateTotals();
+      return;
+    }
+    for (var i = 0; i < cart.length; i++) {
+      (function(idx) {
+        var c = cart[idx];
+        totalQty += c.qty;
+        var row = document.createElement("div");
+        row.className = "item-row";
+
+        var info = document.createElement("div");
+        info.innerHTML = '<strong>' + c.name + '</strong><br><small>₹' + c.sell + ' x ' + c.qty + ' = ₹' + (c.sell * c.qty).toFixed(2) + '</small>';
+
+        var controls = document.createElement("div");
+        var bMinus = document.createElement("button");
+        bMinus.type = "button"; bMinus.className = "btn btn-light btn-sm"; bMinus.textContent = "-";
+        bMinus.addEventListener("click", function() {
+          if (cart[idx].qty > 1) cart[idx].qty -= 1;
+          else cart.splice(idx, 1);
+          renderCart();
+        });
+
+        var qtyTxt = document.createElement("strong");
+        qtyTxt.style.padding = "0 8px";
+        qtyTxt.textContent = c.qty;
+
+        var bPlus = document.createElement("button");
+        bPlus.type = "button"; bPlus.className = "btn btn-light btn-sm"; bPlus.textContent = "+";
+        bPlus.addEventListener("click", function() {
+          cart[idx].qty += 1;
+          renderCart();
+        });
+
+        controls.appendChild(bMinus);
+        controls.appendChild(qtyTxt);
+        controls.appendChild(bPlus);
+        row.appendChild(info);
+        row.appendChild(controls);
+        box.appendChild(row);
+      })(i);
+    }
+    document.getElementById("cartCount").textContent = String(totalQty);
+    calculateTotals();
+  }
+
+  function calculateTotals() {
+    var sub = 0;
+    for (var i = 0; i < cart.length; i++) sub += cart[i].sell * cart[i].qty;
+    var disc = parseFloat(document.getElementById("discountInput").value) || 0;
+    var taxable = Math.max(0, sub - disc);
+    var gstPct = parseFloat(document.getElementById("gstSelect").value) || 0;
+    var gstTotal = (taxable * gstPct) / 100;
+    var grand = taxable + gstTotal;
+
+    document.getElementById("subVal").textContent = sub.toFixed(2);
+    document.getElementById("discVal").textContent = disc.toFixed(2);
+    document.getElementById("cgstPct").textContent = String(gstPct / 2);
+    document.getElementById("sgstPct").textContent = String(gstPct / 2);
+    document.getElementById("cgstVal").textContent = (gstTotal / 2).toFixed(2);
+    document.getElementById("sgstVal").textContent = (gstTotal / 2).toFixed(2);
+    document.getElementById("grandVal").textContent = grand.toFixed(2);
+  }
+
+  function generateBill() {
+    if (cart.length === 0) { alert("Pehle cart mein saman jodein!"); return; }
+    var sub = 0, profit = 0;
+    for (var i = 0; i < cart.length; i++) {
+      sub += cart[i].sell * cart[i].qty;
+      profit += (cart[i].sell - cart[i].buy) * cart[i].qty;
+      for (var j = 0; j < memProducts.length; j++) {
+        if (memProducts[j].id === cart[i].id) {
+          memProducts[j].stock = Math.max(0, memProducts[j].stock - cart[i].qty);
+        }
+      }
+    }
+    var disc = parseFloat(document.getElementById("discountInput").value) || 0;
+    var taxable = Math.max(0, sub - disc);
+    var gstPct = parseFloat(document.getElementById("gstSelect").value) || 0;
+    var gstTotal = (taxable * gstPct) / 100;
+    var grand = taxable + gstTotal;
+
+    var cName = document.getElementById("custName").value.trim() || "Walk-in Customer";
+    var cPhone = document.getElementById("custPhone").value.trim();
+    var pMode = document.getElementById("payMode").value;
+
+    var bill = {
+      id: "INV-" + String(Date.now()).slice(-5),
+      date: new Date().toLocaleString("en-IN"),
+      isoDate: new Date().toISOString().slice(0, 10),
+      custName: cName,
+      custPhone: cPhone,
+      payMode: pMode,
+      paid: pMode !== "Udhar",
+      items: cart.slice(),
+      sub: sub,
+      disc: disc,
+      gstPct: gstPct,
+      gstTotal: gstTotal,
+      grand: grand,
+      profit: profit - disc
+    };
+
+    memBills.unshift(bill);
+    saveAll();
+    showReceipt(bill);
+    cart = [];
+    document.getElementById("discountInput").value = "0";
+    document.getElementById("gstSelect").value = "0";
+    document.getElementById("custName").value = "";
+    document.getElementById("custPhone").value = "";
+    renderCart();
+    renderBillingGrid();
+  }
+
+  function showReceipt(b) {
+    var text = "*" + memSettings.name.toUpperCase() + "*
+" + memSettings.addr + "
+";
+    if (memSettings.gst) text += "GSTIN: " + memSettings.gst + "
+";
+    text += "----------------------------
+";
+    text += "Bill No: " + b.id + "
+";
+    text += "Date: " + b.date + "
+";
+    text += "Grahak: " + b.custName + "
+";
+    text += "Payment: " + b.payMode + "
+";
+    text += "----------------------------
+";
+    for (var i = 0; i < b.items.length; i++) {
+      var it = b.items[i];
+      text += (i + 1) + ". " + it.name + "
+   " + it.qty + " x ₹" + it.sell + " = ₹" + (it.qty * it.sell).toFixed(2) + "
+";
+    }
+    text += "----------------------------
+";
+    text += "Subtotal: ₹" + b.sub.toFixed(2) + "
+";
+    if (b.disc > 0) text += "Discount: -₹" + b.disc.toFixed(2) + "
+";
+    if (b.gstPct > 0) {
+      text += "CGST (" + (b.gstPct / 2) + "%): ₹" + (b.gstTotal / 2).toFixed(2) + "
+";
+      text += "SGST (" + (b.gstPct / 2) + "%): ₹" + (b.gstTotal / 2).toFixed(2) + "
+";
+    }
+    text += "*GRAND TOTAL: ₹" + b.grand.toFixed(2) + "*
+";
+    text += "----------------------------
+";
+    text += "Dhanyawad! Phir Padharein.";
+
+    activeReceipt = text;
+    document.getElementById("receiptText").textContent = text;
+    document.getElementById("waPhone").value = b.custPhone || "";
+    document.getElementById("receiptModal").style.display = "block";
+  }
+
+  // STOCK
+  function renderStock() {
+    var q = document.getElementById("stockSearch").value.toLowerCase();
+    document.getElementById("stockCount").textContent = String(memProducts.length);
+    var list = document.getElementById("stockList");
+    list.innerHTML = "";
+    for (var i = 0; i < memProducts.length; i++) {
+      (function(p) {
+        if (p.name.toLowerCase().indexOf(q) !== -1 || (p.barcode && p.barcode.indexOf(q) !== -1)) {
+          var row = document.createElement("div");
+          row.className = "item-row";
+
+          var info = document.createElement("div");
+          info.innerHTML = '<strong>' + p.name + '</strong><br><small>Rate: ₹' + p.sell + ' | GST: ' + (p.gst || 0) + '% | Stock: ' + p.stock + ' ' + p.unit + '</small>';
+
+          var acts = document.createElement("div");
+          acts.style.display = "flex";
+          acts.style.gap = "4px";
+
+          var bMinus = document.createElement("button");
+          bMinus.type = "button"; bMinus.className = "btn btn-light btn-sm"; bMinus.textContent = "-1";
+          bMinus.addEventListener("click", function() { p.stock = Math.max(0, p.stock - 1); saveAll(); renderStock(); });
+
+          var bPlus = document.createElement("button");
+          bPlus.type = "button"; bPlus.className = "btn btn-light btn-sm"; bPlus.textContent = "+1";
+          bPlus.addEventListener("click", function() { p.stock += 1; saveAll(); renderStock(); });
+
+          var bEdit = document.createElement("button");
+          bEdit.type = "button"; bEdit.className = "btn btn-accent btn-sm"; bEdit.textContent = "Edit";
+          bEdit.addEventListener("click", function() {
+            switchTab("add");
+            document.getElementById("formHeading").textContent = "✏️ Saman Edit Karein";
+            document.getElementById("editId").value = String(p.id);
+            document.getElementById("itemBarcode").value = p.barcode || "";
+            document.getElementById("itemName").value = p.name;
+            document.getElementById("itemCat").value = p.cat || "Rashan";
+            document.getElementById("itemUnit").value = p.unit;
+            document.getElementById("itemBuy").value = p.buy;
+            document.getElementById("itemSell").value = p.sell;
+            document.getElementById("itemStock").value = p.stock;
+            document.getElementById("itemGst").value = String(p.gst || 0);
+            document.getElementById("cancelEditBtn").style.display = "block";
+          });
+
+          var bDel = document.createElement("button");
+          bDel.type = "button"; bDel.className = "btn btn-danger btn-sm"; bDel.textContent = "Del";
+          bDel.addEventListener("click", function() {
+            if (confirm("Kya aap is saman ko delete karna chahte hain?")) {
+              memProducts = memProducts.filter(function(x) { return x.id !== p.id; });
+              saveAll();
+              renderStock();
+            }
+          });
+
+          acts.appendChild(bMinus);
+          acts.appendChild(bPlus);
+          acts.appendChild(bEdit);
+          acts.appendChild(bDel);
+          row.appendChild(info);
+          row.appendChild(acts);
+          list.appendChild(row);
+        }
+      })(memProducts[i]);
+    }
+  }
+
+  function resetForm() {
+    document.getElementById("formHeading").textContent = "➕ Naya Saman Jodein";
+    document.getElementById("editId").value = "";
+    document.getElementById("itemBarcode").value = "";
+    document.getElementById("itemName").value = "";
+    document.getElementById("itemBuy").value = "";
+    document.getElementById("itemSell").value = "";
+    document.getElementById("itemStock").value = "";
+    document.getElementById("itemGst").value = "0";
+    document.getElementById("cancelEditBtn").style.display = "none";
+  }
+
+  // UDHAR
+  function renderUdhar() {
+    var list = document.getElementById("udharList");
+    list.innerHTML = "";
+    var sum = 0;
+    for (var i = 0; i < memBills.length; i++) {
+      (function(b) {
+        if (b.payMode === "Udhar" && !b.paid) {
+          sum += b.grand;
+          var row = document.createElement("div");
+          row.className = "item-row";
+
+          var info = document.createElement("div");
+          info.innerHTML = '<strong>' + b.custName + '</strong> (' + (b.custPhone || "No Phone") + ')<br><small>' + b.id + ' | Baki: ₹' + b.grand.toFixed(2) + '</small>';
+
+          var acts = document.createElement("div");
+          var bPaid = document.createElement("button");
+          bPaid.type = "button"; bPaid.className = "btn btn-primary btn-sm"; bPaid.style.width = "auto"; bPaid.textContent = "✅ Jama";
+          bPaid.addEventListener("click", function() {
+            if (confirm("Kya ₹" + b.grand.toFixed(2) + " jama ho gaye?")) {
+              b.paid = true;
+              saveAll();
+              renderUdhar();
+            }
+          });
+
+          var bWa = document.createElement("button");
+          bWa.type = "button"; bWa.className = "btn btn-wa btn-sm"; bWa.style.width = "auto"; bWa.style.marginLeft = "4px"; bWa.textContent = "📲 WA";
+          bWa.addEventListener("click", function() {
+            var ph = (b.custPhone || "").replace(/\D/g, "");
+            if (ph.length === 10) ph = "91" + ph;
+            var msg = "Namaste " + b.custName + ", " + memSettings.name + " par aapka Bill (" + b.id + ") ka ₹" + b.grand.toFixed(2) + " udhar baki hai. Kripya jald jama karein.";
+            window.open(ph ? "https://wa.me/" + ph + "?text=" + encodeURIComponent(msg) : "https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+          });
+
+          acts.appendChild(bPaid);
+          acts.appendChild(bWa);
+          row.appendChild(info);
+          row.appendChild(acts);
+          list.appendChild(row);
+        }
+      })(memBills[i]);
+    }
+    document.getElementById("udharTotal").textContent = sum.toFixed(2);
+    if (sum === 0) list.innerHTML = "<p>Koi udhar baki nahi hai.</p>";
+  }
+
+  // REPORTS
+  function renderReports() {
+    var today = new Date().toISOString().slice(0, 10);
+    var tSales = 0, totalSales = 0, totalProfit = 0;
+    var hist = document.getElementById("billHistory");
+    hist.innerHTML = "";
+    for (var i = 0; i < memBills.length; i++) {
+      (function(b) {
+        totalSales += b.grand;
+        totalProfit += (b.profit || 0);
+        if (b.isoDate === today) tSales += b.grand;
+
+        var row = document.createElement("div");
+        row.className = "item-row";
+
+        var info = document.createElement("div");
+        info.innerHTML = '<strong>' + b.id + ' - ' + b.custName + '</strong><br><small>' + b.date + ' | ' + b.payMode + '</small>';
+
+        var right = document.createElement("div");
+        right.innerHTML = '<strong>₹' + b.grand.toFixed(2) + '</strong> ';
+        var bView = document.createElement("button");
+        bView.type = "button"; bView.className = "btn btn-light btn-sm"; bView.textContent = "Bill";
+        bView.addEventListener("click", function() { showReceipt(b); });
+        right.appendChild(bView);
+
+        row.appendChild(info);
+        row.appendChild(right);
+        hist.appendChild(row);
+      })(memBills[i]);
+    }
+    document.getElementById("repToday").textContent = "₹" + tSales.toFixed(0);
+    document.getElementById("repTotal").textContent = "₹" + totalSales.toFixed(0);
+    document.getElementById("repProfit").textContent = "₹" + totalProfit.toFixed(0);
+    document.getElementById("repBills").textContent = String(memBills.length);
+    if (memBills.length === 0) hist.innerHTML = "<p>Abhi tak koi bill nahi bana hai.</p>";
+  }
+
+  // SCANNER
+  function openScanner(target) {
+    scanTarget = target;
+    document.getElementById("scanModal").style.display = "block";
+    document.getElementById("manualBarcode").value = "";
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function(stream) {
+        videoStream = stream;
+        var vid = document.getElementById("scanVideo");
+        vid.srcObject = stream;
+        if ("BarcodeDetector" in window) {
+          var detector = new BarcodeDetector();
+          scanTimer = setInterval(function() {
+            detector.detect(vid).then(function(codes) {
+              if (codes && codes.length > 0) handleBarcodeResult(codes[0].rawValue);
+            }).catch(function() {});
+          }, 500);
+        }
+      }).catch(function() {});
+    }
+  }
+
+  function closeScanner() {
+    document.getElementById("scanModal").style.display = "none";
+    if (scanTimer) clearInterval(scanTimer);
+    if (videoStream) {
+      var tracks = videoStream.getTracks();
+      for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+      videoStream = null;
+    }
+  }
+
+  function handleBarcodeResult(code) {
+    closeScanner();
+    if (scanTarget === "add") {
+      document.getElementById("itemBarcode").value = code;
+      alert("Barcode scan ho gaya: " + code);
+    } else {
+      for (var i = 0; i < memProducts.length; i++) {
+        if (memProducts[i].barcode === code) { addToCart(memProducts[i].id); return; }
+      }
+      if (confirm("Barcode " + code + " ka saman nahi mila. Kya naya item add karein?")) {
+        switchTab("add");
+        document.getElementById("itemBarcode").value = code;
+      }
+    }
+  }
+
+  // WIRE ALL EVENTS
+  document.getElementById("tab-billing").addEventListener("click", function() { switchTab("billing"); });
+  document.getElementById("tab-stock").addEventListener("click", function() { switchTab("stock"); });
+  document.getElementById("tab-add").addEventListener("click", function() { switchTab("add"); });
+  document.getElementById("tab-udhar").addEventListener("click", function() { switchTab("udhar"); });
+  document.getElementById("tab-reports").addEventListener("click", function() { switchTab("reports"); });
+
+  document.getElementById("billSearch").addEventListener("input", renderBillingGrid);
+  document.getElementById("stockSearch").addEventListener("input", renderStock);
+  document.getElementById("gstSelect").addEventListener("change", calculateTotals);
+  document.getElementById("discountInput").addEventListener("input", calculateTotals);
+
+  document.getElementById("btnClearCart").addEventListener("click", function() {
+    cart = [];
+    document.getElementById("discountInput").value = "0";
+    document.getElementById("gstSelect").value = "0";
+    renderCart();
+  });
+
+  document.getElementById("btnGenBill").addEventListener("click", generateBill);
+  document.getElementById("btnScanBill").addEventListener("click", function() { openScanner("billing"); });
+  document.getElementById("btnScanAdd").addEventListener("click", function() { openScanner("add"); });
+  document.getElementById("btnCloseScan").addEventListener("click", closeScanner);
+  document.getElementById("btnApplyScan").addEventListener("click", function() {
+    var c = document.getElementById("manualBarcode").value.trim();
+    if (c) handleBarcodeResult(c);
+  });
+
+  document.getElementById("btnSaveProd").addEventListener("click", function() {
+    var eid = document.getElementById("editId").value;
+    var bc = document.getElementById("itemBarcode").value.trim();
+    var nm = document.getElementById("itemName").value.trim();
+    var ct = document.getElementById("itemCat").value;
+    var un = document.getElementById("itemUnit").value;
+    var by = parseFloat(document.getElementById("itemBuy").value) || 0;
+    var sl = parseFloat(document.getElementById("itemSell").value) || 0;
+    var st = parseInt(document.getElementById("itemStock").value) || 0;
+    var gs = parseInt(document.getElementById("itemGst").value) || 0;
+
+    if (!nm || sl <= 0) { alert("Kripya saman ka naam aur sahi bikri rate bharein!"); return; }
+
+    if (eid) {
+      for (var i = 0; i < memProducts.length; i++) {
+        if (String(memProducts[i].id) === String(eid)) {
+          memProducts[i] = { id: Number(eid), barcode: bc, name: nm, cat: ct, unit: un, buy: by, sell: sl, stock: st, gst: gs };
+          break;
+        }
+      }
+    } else {
+      memProducts.unshift({ id: Date.now(), barcode: bc, name: nm, cat: ct, unit: un, buy: by, sell: sl, stock: st, gst: gs });
+    }
+    saveAll();
+    resetForm();
+    alert("Saman save ho gaya!");
+    switchTab("stock");
+  });
+
+  document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+  document.getElementById("btnCloseReceipt").addEventListener("click", function() {
+    document.getElementById("receiptModal").style.display = "none";
+  });
+  document.getElementById("btnSendWa").addEventListener("click", function() {
+    var ph = document.getElementById("waPhone").value.replace(/\D/g, "");
+    if (ph.length === 10) ph = "91" + ph;
+    var url = ph ? "https://wa.me/" + ph + "?text=" + encodeURIComponent(activeReceipt) : "https://wa.me/?text=" + encodeURIComponent(activeReceipt);
+    window.open(url, "_blank");
+  });
+  document.getElementById("btnCopyBill").addEventListener("click", function() {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(activeReceipt);
+      alert("Bill text copy ho gaya!");
+    }
+  });
+  document.getElementById("btnPrintBill").addEventListener("click", function() { window.print(); });
+
+  document.getElementById("btnSaveSet").addEventListener("click", function() {
+    memSettings.name = document.getElementById("setStoreName").value.trim() || "Apna Kirana Store";
+    memSettings.addr = document.getElementById("setStoreAddr").value.trim() || "Main Market";
+    memSettings.gst = document.getElementById("setStoreGst").value.trim();
+    saveAll();
+    loadSettingsUI();
+    alert("Settings save ho gayi!");
+  });
+
+  document.getElementById("btnBackup").addEventListener("click", function() {
+    var blob = new Blob([JSON.stringify({ settings: memSettings, products: memProducts, bills: memBills }, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "kirana-backup.json";
+    a.click();
+  });
+
+  document.getElementById("btnReset").addEventListener("click", function() {
+    if (confirm("Kya aap saara data reset karna chahte hain?")) {
+      try {
+        window.localStorage.removeItem("kirana_pos_products");
+        window.localStorage.removeItem("kirana_pos_bills");
+      } catch (e) {}
+      location.reload();
+    }
+  });
+
+  loadSettingsUI();
+  renderBillingGrid();
+})();
+</script>
+</body>
+</html>
